@@ -1,16 +1,78 @@
-# React + Vite
+# Beauty of Joseon: concept site with in-browser skin analysis
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A concept website for the Korean skincare brand Beauty of Joseon, with a **skin analysis tool that runs entirely in the browser**. Take a selfie or upload a photo, and the site maps your face, analyses skin regions and builds a personalised routine from the brand's products.
 
-Currently, two official plugins are available:
+**Live demo:** https://katarina-bajnokova.github.io/beauty-of-joseon/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+> Student concept project, not affiliated with or endorsed by Beauty of Joseon. The skin analysis is an experiment and not medical or dermatological advice.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Brand storytelling home page:** hero video, value highlights, a heritage story, key ingredients and "find your ritual" product pairings, with smooth scrolling and scroll-triggered motion
+- **Camera or photo upload:** capture a selfie with the webcam or upload an image
+- **Face mapping:** MediaPipe Face Landmarker finds the face and splits it into regions (forehead, cheeks, nose, chin)
+- **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration
+- **Photo quality check:** a confidence score based on face size, sharpness and lighting, with tips to retake the photo
+- **Personalised routine:** a rule-based engine turns the results into a skin type, morning and evening steps, and matching products
+- **Private by design:** images are processed on your device and are never uploaded
 
-## Expanding the ESLint configuration
+## How the analysis works
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+Photo / webcam ──► MediaPipe Face Landmarker ──► facial regions
+                                               │
+                                               ▼
+                         TensorFlow.js tensor ops (RGB → CIELAB)
+                         oiliness · redness · texture · blemishes
+                         tone · fine lines · hydration · confidence
+                                               │
+                                               ▼
+                 routine generator ──► skin type + AM/PM routine + products
+```
+
+The scores come from colour and texture measurements, not from a trained dermatology model. `skinModels.js` is prepared for optional trained acne, wrinkle and pore models (TensorFlow.js format), which the app uses if they are added to `public/models/`.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React 19, React Router, Vite (Rolldown) |
+| Computer vision | MediaPipe Tasks Vision (Face Landmarker), TensorFlow.js |
+| Motion | Framer Motion, GSAP, Lenis smooth scroll |
+| Styling | Sass, CSS Modules |
+| Deployment | GitHub Pages (`gh-pages`) with SPA fallback |
+
+## Project structure
+
+```text
+src/
+├── pages/
+│   ├── HomePage/                # Brand storytelling sections
+│   └── SkinPage/                # Skin analysis experience
+├── components/
+│   ├── sections/
+│   │   ├── HeroSection/ ValueHighlights/ HeritageStory/
+│   │   ├── IngredientsSection/ RitualSection/
+│   │   └── SkinAnalysis/        # Camera, upload, analysis and routine builder
+│   ├── ui/                      # Shared UI (scroll hint)
+│   └── utils/                   # FadeIn and Reveal animation helpers
+└── data/rituals.js              # Product ritual data
+public/models/                   # MediaPipe face landmarker model and WASM runtime
+```
+
+## Run it locally
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev       # http://localhost:5173/beauty-of-joseon/
+npm run build     # production build in dist/
+npm run deploy    # publish dist/ to GitHub Pages
+```
+
+The camera needs `localhost` or HTTPS to work.
+
+## Team
+
+Built by [Katarína Bajnoková](https://github.com/katarina-bajnokova) and Olga Ingelaere.
