@@ -2,10 +2,8 @@ import * as tf from "@tensorflow/tfjs";
 import "@tensorflow/tfjs-backend-webgl";
 import {
   loadSkinModels,
-  getAvailableModels,
   detectAcneAI,
   detectWrinklesAI,
-  detectPoresAI,
 } from "./skinModels";
 
 /**
@@ -163,8 +161,7 @@ function calculateConfidenceScore(imageTensor, faceRegion, metrics) {
 
     // 3. Lighting quality (brightness distribution)
     const brightness = tf.mean(faceTensor, -1);
-    const { mean: avgBrightness, variance: brightnessVar } =
-      tf.moments(brightness);
+    const { mean: avgBrightness } = tf.moments(brightness);
     const avgBrightnessValue = avgBrightness.arraySync() * 255;
     const lightingScore = 100 - Math.abs(avgBrightnessValue - 127); // Ideal is middle brightness
 
@@ -341,7 +338,7 @@ async function analyzeRegion(imageTensor, region, regionName) {
 
     // Convert to LAB
     const labTensor = rgbToLab(regionTensor);
-    const [L, a, b_lab] = tf.split(labTensor, 3, -1);
+    const [L, a] = tf.split(labTensor, 3, -1);
 
     // Oil/shine detection (high brightness with low variation)
     const brightness = L;
@@ -693,7 +690,7 @@ async function analyzeHydration(imageTensor, faceRegion) {
 
     // Convert to LAB for better analysis
     const labTensor = rgbToLab(faceTensor);
-    const [L, a, b_lab] = tf.split(labTensor, 3, -1);
+    const [L] = tf.split(labTensor, 3, -1);
 
     // Analyze lightness variance - well-hydrated skin has more uniform appearance
     const { mean: avgL, variance: varianceL } = tf.moments(L);

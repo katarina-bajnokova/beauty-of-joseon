@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faSun,
@@ -19,10 +19,9 @@ import styles from "./AIRoutineBuilder.module.scss";
  *  - <object> directly (analysis result)
  */
 export default function AIRoutineBuilder({ analysisData }) {
-  const [routine, setRoutine] = useState(null);
   const [activeTab, setActiveTab] = useState("am");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const timerRef = useRef(null);
+  // The analysis the routine has finished "generating" for (drives the short loading animation)
+  const [readyFor, setReadyFor] = useState(null);
 
   // Normalize analysis payload (supports both shapes)
   const normalized = useMemo(() => {
@@ -35,21 +34,16 @@ export default function AIRoutineBuilder({ analysisData }) {
     return { analysis: analysisData };
   }, [analysisData]);
 
+  const routine = useMemo(
+    () => (normalized?.analysis ? generatePersonalizedRoutine(normalized) : null),
+    [normalized]
+  );
+  const isGenerating = Boolean(normalized?.analysis) && readyFor !== normalized;
+
   useEffect(() => {
     if (!normalized?.analysis) return;
-
-    setIsGenerating(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-
-    timerRef.current = setTimeout(() => {
-      const generated = generatePersonalizedRoutine(normalized);
-      setRoutine(generated);
-      setIsGenerating(false);
-    }, 800);
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
+    const timer = setTimeout(() => setReadyFor(normalized), 800);
+    return () => clearTimeout(timer);
   }, [normalized]);
 
   if (!normalized?.analysis) return null;

@@ -5,13 +5,6 @@ import { getRecommendations } from "./useProductRecommendations";
 import useScanEffect from "./useScanEffect";
 import { performAISkinAnalysis } from "./aiSkinAnalysis";
 
-const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-const toScore = (value, min, max) => {
-  if (!Number.isFinite(value)) return 0;
-  const normalized = (value - min) / (max - min);
-  return Math.round(clamp(normalized, 0, 1) * 100);
-};
-
 export default function useSkinAnalysis() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [landmarker, setLandmarker] = useState(null);

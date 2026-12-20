@@ -67,5 +67,10 @@ export function getRecommendations(analysis) {
   return scored
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
-    .map(({ score, matchCount, ...product }) => product);
+    .map((product) => {
+      const clean = { ...product };
+      delete clean.score;
+      delete clean.matchCount;
+      return clean;
+    });
 }

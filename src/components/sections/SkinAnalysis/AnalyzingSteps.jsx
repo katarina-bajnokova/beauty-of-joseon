@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import styles from "./SkinAnalysis.module.scss";
 
 export default function AnalyzingSteps({ scanProgress, isScanning }) {
@@ -10,23 +9,12 @@ export default function AnalyzingSteps({ scanProgress, isScanning }) {
     "Preparing results…",
   ];
 
-  const [currentStep, setCurrentStep] = useState(0);
-
-  useEffect(() => {
-    if (!isScanning) {
-      setCurrentStep(0);
-      return;
-    }
-
-    const stepIndex = Math.min(
-      Math.floor(scanProgress * steps.length),
-      steps.length - 1
-    );
-
-    setCurrentStep(stepIndex);
-  }, [scanProgress, isScanning]);
-
   if (!isScanning) return null;
+
+  const currentStep = Math.min(
+    Math.max(Math.floor(scanProgress * steps.length), 0),
+    steps.length - 1
+  );
 
   return (
     <div className={styles.analysisSteps}>

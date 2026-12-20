@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./CameraCapture.module.scss";
 
+function stopTracks(streamRef) {
+  const s = streamRef.current;
+  if (s) {
+    s.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+  }
+}
+
 /**
  * Reusable camera component:
  * - Opens webcam
@@ -59,18 +67,11 @@ export default function CameraCapture({ open, onClose, onCapture }) {
 
     return () => {
       cancelled = true;
-      stopStream();
+      stopTracks(streamRef);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const stopStream = () => {
-    const s = streamRef.current;
-    if (s) {
-      s.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-  };
+  const stopStream = () => stopTracks(streamRef);
 
   const handleClose = () => {
     stopStream();

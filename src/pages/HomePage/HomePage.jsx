@@ -17,7 +17,7 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   const [showModal, setShowModal] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState(null);
+  const [uploadedImage] = useState(null);
 
   const viewportRef = useRef(null);
   const heroVideoRef = useRef(null);

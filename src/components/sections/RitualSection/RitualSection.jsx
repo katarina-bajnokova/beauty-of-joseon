@@ -15,6 +15,11 @@ const concerns = ["Hydration", "Radiance", "Calm", "Balancing"];
 
 function RitualSection() {
   const [selected, setSelected] = useState(null);
+  const [cart, setCart] = useState([]);
+  const lastAdded = cart[cart.length - 1];
+
+  // Concept site: no checkout, so "adding to cart" just confirms the choice
+  const addToCart = (item) => setCart((prev) => [...prev, item]);
   const sectionRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -36,6 +41,12 @@ function RitualSection() {
           Select your skin concerns to discover your personalized routine.
         </p>
       </Reveal>
+
+      <p className={styles.cartNotice} role="status" aria-live="polite">
+        {lastAdded
+          ? `${lastAdded.name} added to your bag (${cart.length} item${cart.length > 1 ? "s" : ""})`
+          : ""}
+      </p>
 
       <Reveal delay={0.2}>
         <div className={styles.buttonRow}>
@@ -89,6 +100,7 @@ function RitualSection() {
                       <motion.button
                         className={styles.addToCartBtn}
                         onClick={() => addToCart(item)}
+                        aria-label={`Add ${item.name} to bag`}
                         variants={{
                           rest: { opacity: 0, y: -10 },
                           hover: { opacity: 1, y: 0 },
@@ -127,6 +139,7 @@ function RitualSection() {
                     <motion.button
                       className={styles.addToCartBtn}
                       onClick={() => addToCart(item)}
+                        aria-label={`Add ${item.name} to bag`}
                       variants={{
                         rest: { opacity: 0, y: -10 },
                         hover: { opacity: 1, y: 0 },

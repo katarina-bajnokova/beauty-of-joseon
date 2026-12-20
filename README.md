@@ -8,12 +8,12 @@ A concept website for the Korean skincare brand Beauty of Joseon, with a **skin 
 
 ## Features
 
-- **Brand storytelling home page:** hero video, value highlights, a heritage story, key ingredients and "find your ritual" product pairings, with smooth scrolling and scroll-triggered motion
-- **Camera or photo upload:** capture a selfie with the webcam or upload an image
+- **Cinematic home page:** full-screen hero video with a scroll-driven zoom that leads into the skin analysis
+- **Photo upload:** upload a selfie to start the analysis (a webcam capture view is also in progress at `/skin-upload`)
 - **Face mapping:** MediaPipe Face Landmarker finds the face and splits it into regions (forehead, cheeks, nose, chin)
-- **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration
-- **Photo quality check:** a confidence score based on face size, sharpness and lighting, with tips to retake the photo
-- **Personalised routine:** a rule-based engine turns the results into a skin type, morning and evening steps, and matching products
+- **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration, with a confidence score based on face size, sharpness and lighting
+- **Personalised routine:** a rule-based engine turns the results into a skin type and morning and evening steps with matching products
+- **Brand storytelling:** value highlights, a heritage story and key ingredients below the analysis, with smooth scrolling and motion
 - **Private by design:** images are processed on your device and are never uploaded
 
 ## How the analysis works
@@ -47,8 +47,8 @@ The scores come from colour and texture measurements, not from a trained dermato
 ```text
 src/
 ├── pages/
-│   ├── HomePage/                # Brand storytelling sections
-│   └── SkinPage/                # Skin analysis experience
+│   ├── HomePage/                # Hero video and entry to the analysis
+│   └── SkinPage/                # Upload, analysis, routine and brand sections
 ├── components/
 │   ├── sections/
 │   │   ├── HeroSection/ ValueHighlights/ HeritageStory/

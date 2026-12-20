@@ -66,8 +66,6 @@ const BEAUTY_OF_JOSEON_PRODUCTS = {
   },
 };
 
-const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-
 /**
  * Normalize analysis input so this generator works with:
  * - aiSkinAnalysis.js output (your current structure)
