@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useFaceGuidance, { CHECKS } from "./useFaceGuidance";
 import styles from "./CameraCapture.module.scss";
 
 function stopTracks(streamRef) {
@@ -22,6 +23,11 @@ export default function CameraCapture({ open, onClose, onCapture }) {
 
   const [error, setError] = useState(null);
   const [isReady, setIsReady] = useState(false);
+
+  const guidance = useFaceGuidance(videoRef, open && isReady && !error);
+  const guidanceOn = guidance.status !== "unavailable";
+  const canCapture =
+    isReady && !error && (!guidanceOn || guidance.ready);
 
   useEffect(() => {
     if (!open) return;
@@ -160,13 +166,38 @@ export default function CameraCapture({ open, onClose, onCapture }) {
                   muted
                   autoPlay
                 />
-                <div className={styles.faceGuide} aria-hidden="true" />
+                <div
+                  className={`${styles.faceGuide} ${
+                    guidance.ready ? styles.faceGuideReady : ""
+                  }`}
+                  aria-hidden="true"
+                />
               </div>
-              <p className={styles.hint}>
-                {isReady
-                  ? "Centre your face in the oval, in soft, even light."
-                  : "Starting camera…"}
+              <p className={styles.hint} role="status" aria-live="polite">
+                {!isReady
+                  ? "Starting camera…"
+                  : guidanceOn
+                    ? guidance.message
+                    : "Centre your face in the oval, in soft, even light."}
               </p>
+              {isReady && guidanceOn && (
+                <ul className={styles.checks} aria-label="Photo checks">
+                  {CHECKS.map(({ key, label }) => (
+                    <li
+                      key={key}
+                      className={guidance.checks[key] ? styles.checkOk : ""}
+                    >
+                      <span aria-hidden="true">
+                        {guidance.checks[key] ? "✓" : "○"}
+                      </span>{" "}
+                      {label}
+                      <span className={styles.srOnly}>
+                        {guidance.checks[key] ? ": passed" : ": not yet"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <canvas ref={canvasRef} className={styles.hiddenCanvas} />
             </>
           )}
@@ -179,7 +210,7 @@ export default function CameraCapture({ open, onClose, onCapture }) {
           <button
             className={styles.primaryBtn}
             onClick={capture}
-            disabled={!isReady || !!error}
+            disabled={!canCapture}
           >
             Capture & analyse
           </button>

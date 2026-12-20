@@ -9,7 +9,8 @@ A concept website for the Korean skincare brand Beauty of Joseon, with a **skin 
 ## Features
 
 - **Cinematic home page:** full-screen hero video with a scroll-driven zoom that takes you straight to the skin analysis (mouse, touch or keyboard)
-- **Upload or take a photo:** upload a selfie, or take one with your webcam in a mirrored viewfinder with a face guide
+- **Upload or take a photo:** upload a selfie, or take one with your webcam
+- **Live face guidance:** while the camera is open, MediaPipe tracks your face in real time and checks that it is found, centred, at the right distance, well lit and sharp (Laplacian variance). Friendly hints like "Move a little closer" or "More light, please" guide you, and Capture only unlocks once every check has passed for a moment. Hints are announced to screen readers.
 - **Face mapping:** MediaPipe Face Landmarker finds the face and splits it into regions (forehead, cheeks, nose, chin)
 - **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration, with a confidence score based on face size, sharpness and lighting
 - **Personalised routine:** a rule-based engine turns the results into a skin type and morning and evening steps with matching products
@@ -19,7 +20,10 @@ A concept website for the Korean skincare brand Beauty of Joseon, with a **skin 
 ## How the analysis works
 
 ```text
-Photo / webcam ──► MediaPipe Face Landmarker ──► facial regions
+Webcam ──► live guidance (MediaPipe, video mode): face · centred · distance · light · sharpness
+   │                                   │ all checks pass → Capture unlocks
+   ▼                                   ▼
+Photo / upload ──► MediaPipe Face Landmarker ──► facial regions
                                                │
                                                ▼
                          TensorFlow.js tensor ops (RGB → CIELAB)

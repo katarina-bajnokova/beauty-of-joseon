@@ -120,3 +120,44 @@
   padding: 10px 14px;
   cursor: pointer;
 }
+
+.faceGuide {
+  transition: border-color 0.25s ease, border-width 0.25s ease;
+}
+
+.faceGuideReady {
+  border: 3px solid #4ade80;
+}
+
+.checks {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+
+  li {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid $border-default;
+    color: $text-secondary;
+  }
+
+  .checkOk {
+    border-color: $border-success;
+    color: $text-success;
+    background: $bg-success;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
