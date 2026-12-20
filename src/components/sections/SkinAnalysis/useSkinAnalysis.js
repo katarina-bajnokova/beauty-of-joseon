@@ -176,6 +176,7 @@ export default function useSkinAnalysis() {
           confidence: aiResults.confidence,
           detailed: detailedAnalysis,
           regionalAnalysis: aiResults.regionalAnalysis,
+          zones: aiResults.zones,
           computedMetrics: {
             ...aiResults.metrics,
             blemishScore: aiResults.acne.score,

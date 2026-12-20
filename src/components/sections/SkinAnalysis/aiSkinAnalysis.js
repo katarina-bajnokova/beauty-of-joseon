@@ -236,9 +236,8 @@ function generateQualityRecommendations(confidence) {
 function getFacialRegions(landmarks, imageWidth, imageHeight) {
   // MediaPipe landmark indices:
   // Forehead: approximated from top landmarks
-  // Nose: landmarks 1-9 (nose bridge and tip)
-  // Left cheek: landmarks ~234-447
-  // Right cheek: landmarks ~454-234
+  // Nose: bridge (6, 197, 195), tip (5, 4, 1) and nostril sides (98, 327)
+  // Cheeks: centred on landmarks 50 and 280
   // Chin: landmarks ~152-377
 
   const toPixel = (landmark) => ({
@@ -247,7 +246,8 @@ function getFacialRegions(landmarks, imageWidth, imageHeight) {
   });
 
   // Get bounding boxes for each region
-  const noseLandmarks = landmarks.slice(1, 9);
+  // Nose bridge to tip and the sides of the nostrils
+  const noseLandmarks = [6, 197, 195, 5, 4, 1, 98, 327].map((i) => landmarks[i]);
   const nosePoints = noseLandmarks.map(toPixel);
 
   // Forehead (estimated above eyes)
@@ -257,13 +257,14 @@ function getFacialRegions(landmarks, imageWidth, imageHeight) {
   const foreheadBottom = Math.max(leftEyebrow.y, rightEyebrow.y) * imageHeight;
   const foreheadHeight = (foreheadBottom - foreheadTop) * 1.5; // Extend upward
 
-  // Left cheek region (landmarks around left cheek)
-  const leftCheekCenter = landmarks[234]; // Left cheek center
-  const leftCheekRadius = 0.08; // 8% of face width
-
-  // Right cheek region
-  const rightCheekCenter = landmarks[454]; // Right cheek center
-  const rightCheekRadius = 0.08;
+  // Cheek regions: centred on the cheekbones (landmarks 50 and 280),
+  // sized relative to the face width (234 and 454 are the face edges)
+  const leftCheekCenter = landmarks[50];
+  const rightCheekCenter = landmarks[280];
+  const faceWidth = Math.abs(landmarks[454].x - landmarks[234].x);
+  const cheekR = faceWidth * 0.14;
+  const leftCheekRadius = cheekR;
+  const rightCheekRadius = cheekR;
 
   return {
     tzone: {
@@ -289,10 +290,10 @@ function getFacialRegions(landmarks, imageWidth, imageHeight) {
           leftCheekCenter.x * imageWidth + leftCheekRadius * imageWidth
         ),
         minY: Math.floor(
-          leftCheekCenter.y * imageHeight - leftCheekRadius * imageHeight
+          leftCheekCenter.y * imageHeight - leftCheekRadius * imageWidth
         ),
         maxY: Math.ceil(
-          leftCheekCenter.y * imageHeight + leftCheekRadius * imageHeight
+          leftCheekCenter.y * imageHeight + leftCheekRadius * imageWidth
         ),
       },
       right: {
@@ -303,10 +304,10 @@ function getFacialRegions(landmarks, imageWidth, imageHeight) {
           rightCheekCenter.x * imageWidth + rightCheekRadius * imageWidth
         ),
         minY: Math.floor(
-          rightCheekCenter.y * imageHeight - rightCheekRadius * imageHeight
+          rightCheekCenter.y * imageHeight - rightCheekRadius * imageWidth
         ),
         maxY: Math.ceil(
-          rightCheekCenter.y * imageHeight + rightCheekRadius * imageHeight
+          rightCheekCenter.y * imageHeight + rightCheekRadius * imageWidth
         ),
       },
     },
@@ -831,6 +832,18 @@ export async function performAISkinAnalysis(img, landmarks) {
       wrinkles,
       hydration,
       confidence, // Add confidence data
+
+      // Zone boxes in image pixels, for the visual skin map
+      zones: {
+        imageWidth: canvas.width,
+        imageHeight: canvas.height,
+        boxes: {
+          forehead: regions.tzone.forehead,
+          nose: regions.tzone.nose,
+          leftCheek: regions.cheeks.left,
+          rightCheek: regions.cheeks.right,
+        },
+      },
 
       // Region-specific analysis
       regionalAnalysis: {

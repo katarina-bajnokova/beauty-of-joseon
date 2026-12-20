@@ -5,6 +5,7 @@ import AIRoutineBuilder from "../../components/sections/SkinAnalysis/AIRoutineBu
 import ValueHighlights from "../../components/sections/ValueHighlights/ValueHighlights";
 import IngredientsSection from "../../components/sections/IngredientsSection/IngredientsSection";
 import HeritageStory from "../../components/sections/HeritageStory/HeritageStory";
+import SkinMap from "../../components/sections/SkinAnalysis/SkinMap";
 import CameraCapture from "../../components/sections/SkinAnalysis/CameraCapture";
 import styles from "./SkinPage.module.scss";
 
@@ -123,6 +124,11 @@ function SkinPage() {
       {/* RESULTS */}
       {analysis && (
         <>
+          <SkinMap
+            imageUrl={previewUrl}
+            zones={analysis.zones}
+            regionalAnalysis={analysis.regionalAnalysis}
+          />
           <AIRoutineBuilder
             analysisData={{ analysis, averageScore, recommended }}
           />

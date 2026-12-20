@@ -13,6 +13,7 @@ A concept website for the Korean skincare brand Beauty of Joseon, with a **skin 
 - **Live face guidance:** while the camera is open, MediaPipe tracks your face in real time and checks that it is found, centred, at the right distance, well lit and sharp (Laplacian variance). Friendly hints like "Move a little closer" or "More light, please" guide you, and Capture only unlocks once every check has passed for a moment. Hints are announced to screen readers.
 - **Face mapping:** MediaPipe Face Landmarker finds the face and splits it into regions (forehead, cheeks, nose, chin)
 - **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration, with a confidence score based on face size, sharpness and lighting
+- **Visual skin map:** your photo with the forehead, nose and cheeks highlighted, switchable between shine, redness and texture. Each zone has a number, a text level (low, moderate, high), a border style and a score, so it never relies on colour alone
 - **Personalised routine:** a rule-based engine turns the results into a skin type and morning and evening steps with matching products
 - **Brand storytelling:** value highlights, a heritage story and key ingredients below the analysis, with smooth scrolling and motion
 - **Private by design:** images are processed on your device and are never uploaded
