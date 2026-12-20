@@ -8,7 +8,7 @@ A concept website for the Korean skincare brand Beauty of Joseon, with a **skin 
 
 ## Features
 
-- **Cinematic home page:** full-screen hero video with a scroll-driven zoom that leads into the skin analysis
+- **Cinematic home page:** full-screen hero video with a scroll-driven zoom that takes you straight to the skin analysis (mouse, touch or keyboard)
 - **Upload or take a photo:** upload a selfie, or take one with your webcam in a mirrored viewfinder with a face guide
 - **Face mapping:** MediaPipe Face Landmarker finds the face and splits it into regions (forehead, cheeks, nose, chin)
 - **Skin analysis with TensorFlow.js:** each region is converted to the CIELAB colour space and analysed for oiliness, redness, texture, blemishes, skin tone, fine lines and hydration, with a confidence score based on face size, sharpness and lighting
