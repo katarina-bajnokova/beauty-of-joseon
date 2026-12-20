@@ -92,6 +92,9 @@ export default function CameraCapture({ open, onClose, onCapture }) {
     canvas.height = h;
 
     const ctx = canvas.getContext("2d");
+    // Mirror the capture so the photo matches the selfie preview
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, w, h);
 
     const blob = await new Promise((resolve) =>
@@ -110,14 +113,36 @@ export default function CameraCapture({ open, onClose, onCapture }) {
     handleClose();
   };
 
+  // Close with the Escape key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        stopTracks(streamRef);
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true">
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Take a photo"
+    >
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h3 className={styles.title}>Camera</h3>
-          <button className={styles.closeBtn} onClick={handleClose}>
+          <h3 className={styles.title}>Take a photo</h3>
+          <button
+            className={styles.closeBtn}
+            onClick={handleClose}
+            aria-label="Close camera"
+          >
             ✕
           </button>
         </div>
@@ -127,13 +152,21 @@ export default function CameraCapture({ open, onClose, onCapture }) {
             <p className={styles.error}>{error}</p>
           ) : (
             <>
-              <video
-                ref={videoRef}
-                className={styles.video}
-                playsInline
-                muted
-                autoPlay
-              />
+              <div className={styles.viewfinder}>
+                <video
+                  ref={videoRef}
+                  className={styles.video}
+                  playsInline
+                  muted
+                  autoPlay
+                />
+                <div className={styles.faceGuide} aria-hidden="true" />
+              </div>
+              <p className={styles.hint}>
+                {isReady
+                  ? "Centre your face in the oval, in soft, even light."
+                  : "Starting camera…"}
+              </p>
               <canvas ref={canvasRef} className={styles.hiddenCanvas} />
             </>
           )}
@@ -148,7 +181,7 @@ export default function CameraCapture({ open, onClose, onCapture }) {
             onClick={capture}
             disabled={!isReady || !!error}
           >
-            Capture & Analyze
+            Capture & analyse
           </button>
         </div>
       </div>

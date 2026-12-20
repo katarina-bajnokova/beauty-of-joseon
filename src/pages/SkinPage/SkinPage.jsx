@@ -1,14 +1,19 @@
 // src/pages/SkinPage/SkinPage.jsx
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import useSkinAnalysis from "../../components/sections/SkinAnalysis/useSkinAnalysis";
 import AIRoutineBuilder from "../../components/sections/SkinAnalysis/AIRoutineBuilder";
 import ValueHighlights from "../../components/sections/ValueHighlights/ValueHighlights";
 import IngredientsSection from "../../components/sections/IngredientsSection/IngredientsSection";
 import HeritageStory from "../../components/sections/HeritageStory/HeritageStory";
+import CameraCapture from "../../components/sections/SkinAnalysis/CameraCapture";
 import styles from "./SkinPage.module.scss";
 
 function SkinPage() {
   const fileInputRef = useRef(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const hasCamera =
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
 
   const {
     previewUrl,
@@ -16,6 +21,7 @@ function SkinPage() {
     averageScore,
     recommended,
     handleImageUpload,
+    handleFile,
     isLoading,
     imgRef,
     overlayRef,
@@ -72,13 +78,21 @@ function SkinPage() {
           }`}
         >
           <h2 className={styles.title}>
-            {isComplete ? "Analysis Complete" : "Upload Your Skin Image"}
+            {isComplete ? "Analysis Complete" : "Upload or Take a Photo"}
           </h2>
 
           <div className={styles.options}>
             <button className={styles.uploadBtn} onClick={handleUploadClick}>
               {isComplete ? "Upload Another Image" : "Upload Image"}
             </button>
+            {hasCamera && (
+              <button
+                className={styles.cameraBtn}
+                onClick={() => setCameraOpen(true)}
+              >
+                {isComplete ? "Retake with Camera" : "Take a Photo"}
+              </button>
+            )}
           </div>
 
           <input
@@ -87,6 +101,12 @@ function SkinPage() {
             ref={fileInputRef}
             hidden
             onChange={handleImageUpload}
+          />
+
+          <CameraCapture
+            open={cameraOpen}
+            onClose={() => setCameraOpen(false)}
+            onCapture={handleFile}
           />
 
           {isLoading && <p>Analyzing image...</p>}

@@ -44,12 +44,41 @@
   padding: 16px;
 }
 
-.video {
-  width: 100%;
+.viewfinder {
+  position: relative;
+  width: min(100%, calc(62vh * 3 / 4));
+  margin: 0 auto;
   border-radius: 12px;
+  overflow: hidden;
+}
+
+.video {
+  display: block;
+  width: 100%;
   background: #000;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
+  transform: scaleX(-1); // selfie preview, like a mirror
+}
+
+.faceGuide {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 58%;
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.hint {
+  margin: 12px 0 0;
+  text-align: center;
+  color: $text-secondary;
+  font-size: 0.95rem;
 }
 
 .hiddenCanvas {
