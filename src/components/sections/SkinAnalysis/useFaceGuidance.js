@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import { NO_FACE, faceBox, imageStats, judgeFace } from "./faceChecks";
 
 /**
  * Live face guidance for the camera.
@@ -13,13 +13,6 @@ const BASE = import.meta.env.BASE_URL;
 const CHECK_INTERVAL_MS = 150;
 const STABLE_MS = 600; // all checks must pass this long before capture unlocks
 
-// Thresholds (fractions of the frame, 0-255 luminance, Laplacian variance)
-const CENTRE_X = [0.35, 0.65];
-const CENTRE_Y = [0.3, 0.62];
-const FACE_HEIGHT = [0.38, 0.85];
-const LIGHT = [70, 215];
-const MIN_SHARPNESS = 30;
-
 const SAMPLE = 96; // face crop is resized to SAMPLE x SAMPLE for light and blur checks
 
 export const CHECKS = [
@@ -30,7 +23,7 @@ export const CHECKS = [
   { key: "sharp", label: "Sharp" },
 ];
 
-const EMPTY = { face: false, centred: false, distance: false, light: false, sharp: false };
+const EMPTY = NO_FACE.checks;
 
 function measureFace(ctx, video, box) {
   const vw = video.videoWidth;
@@ -42,77 +35,18 @@ function measureFace(ctx, video, box) {
   if (sw < 8 || sh < 8) return { brightness: 0, sharpness: 0 };
 
   ctx.drawImage(video, sx, sy, sw, sh, 0, 0, SAMPLE, SAMPLE);
-  const { data } = ctx.getImageData(0, 0, SAMPLE, SAMPLE);
-
-  // Luminance (Rec. 601)
-  const gray = new Float32Array(SAMPLE * SAMPLE);
-  let sum = 0;
-  for (let i = 0; i < gray.length; i++) {
-    const g = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-    gray[i] = g;
-    sum += g;
-  }
-  const brightness = sum / gray.length;
-
-  // Sharpness: variance of the Laplacian (low variance = blurry)
-  let lapSum = 0;
-  let lapSq = 0;
-  let n = 0;
-  for (let y = 1; y < SAMPLE - 1; y++) {
-    for (let x = 1; x < SAMPLE - 1; x++) {
-      const i = y * SAMPLE + x;
-      const lap = gray[i - SAMPLE] + gray[i + SAMPLE] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
-      lapSum += lap;
-      lapSq += lap * lap;
-      n++;
-    }
-  }
-  const mean = lapSum / n;
-  const sharpness = lapSq / n - mean * mean;
-
-  return { brightness, sharpness };
+  return imageStats(ctx.getImageData(0, 0, SAMPLE, SAMPLE).data, SAMPLE);
 }
 
 function evaluate(landmarks, ctx, video) {
-  if (!landmarks) {
-    return { checks: EMPTY, message: "We can't see a face yet. Look at the camera." };
-  }
+  if (!landmarks) return NO_FACE;
 
-  let minX = 1, minY = 1, maxX = 0, maxY = 0;
-  for (const p of landmarks) {
-    if (p.x < minX) minX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y > maxY) maxY = p.y;
-  }
-  const box = { minX, minY, maxX, maxY };
-
+  const box = faceBox(landmarks);
   // The preview is mirrored, so flip x to match what the user sees
-  const cx = 1 - (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const height = maxY - minY;
-  const { brightness, sharpness } = measureFace(ctx, video, box);
-
-  const checks = {
-    face: true,
-    centred: cx >= CENTRE_X[0] && cx <= CENTRE_X[1] && cy >= CENTRE_Y[0] && cy <= CENTRE_Y[1],
-    distance: height >= FACE_HEIGHT[0] && height <= FACE_HEIGHT[1],
-    light: brightness >= LIGHT[0] && brightness <= LIGHT[1],
-    sharp: sharpness >= MIN_SHARPNESS,
-  };
-
-  let message = "Perfect, hold still and capture.";
-  if (height < FACE_HEIGHT[0]) message = "Move a little closer.";
-  else if (height > FACE_HEIGHT[1]) message = "Move back a little.";
-  else if (cx < CENTRE_X[0]) message = "Move a little to the right.";
-  else if (cx > CENTRE_X[1]) message = "Move a little to the left.";
-  else if (cy < CENTRE_Y[0]) message = "Move down a little, or tilt the camera up.";
-  else if (cy > CENTRE_Y[1]) message = "Move up a little, or tilt the camera down.";
-  else if (brightness < LIGHT[0]) message = "More light, please. Face a window or lamp.";
-  else if (brightness > LIGHT[1]) message = "Too bright. Avoid direct light on your face.";
-  else if (!checks.sharp) message = "Hold still, the image is blurry.";
-
-  return { checks, message };
+  const cx = 1 - (box.minX + box.maxX) / 2;
+  const cy = (box.minY + box.maxY) / 2;
+  const height = box.maxY - box.minY;
+  return judgeFace({ cx, cy, height, ...measureFace(ctx, video, box) });
 }
 
 export default function useFaceGuidance(videoRef, active) {
@@ -125,11 +59,18 @@ export default function useFaceGuidance(videoRef, active) {
 
   const landmarkerRef = useRef(null);
 
-  // Load a video-mode Face Landmarker once
+  // Load a video-mode Face Landmarker the first time the camera opens
+  const [wanted, setWanted] = useState(false);
+  if (active && !wanted) setWanted(true);
+
   useEffect(() => {
+    if (!wanted) return;
     let cancelled = false;
     (async () => {
       try {
+        const { FaceLandmarker, FilesetResolver } = await import(
+          "@mediapipe/tasks-vision"
+        );
         const vision = await FilesetResolver.forVisionTasks(`${BASE}models`);
         const lm = await FaceLandmarker.createFromOptions(vision, {
           baseOptions: { modelAssetPath: `${BASE}models/face_landmarker.task` },
@@ -149,7 +90,7 @@ export default function useFaceGuidance(videoRef, active) {
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
     };
-  }, []);
+  }, [wanted]);
 
   // Analyse the live video while the camera is open
   useEffect(() => {

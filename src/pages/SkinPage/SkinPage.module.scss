@@ -162,3 +162,10 @@
   height: 100%;
   pointer-events: none;
 }
+
+.modelStatus {
+  min-height: 1.5em;
+  margin: 0 0 1rem;
+  text-align: center;
+  color: $text-secondary;
+}

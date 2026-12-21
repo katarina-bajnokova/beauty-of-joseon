@@ -24,6 +24,7 @@ function SkinPage() {
     handleImageUpload,
     handleFile,
     isLoading,
+    modelStatus,
     imgRef,
     overlayRef,
   } = useSkinAnalysis();
@@ -110,7 +111,12 @@ function SkinPage() {
             onCapture={handleFile}
           />
 
-          {isLoading && <p>Analyzing image...</p>}
+          <p className={styles.modelStatus} role="status" aria-live="polite">
+            {modelStatus === "loading" && "Loading the face analysis model…"}
+            {modelStatus === "error" &&
+              "The face analysis model could not load. Please refresh the page."}
+            {modelStatus === "ready" && isLoading && "Analysing your skin…"}
+          </p>
 
           {previewUrl && (
             <div className={styles.previewWrap}>

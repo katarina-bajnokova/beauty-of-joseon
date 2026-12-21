@@ -76,7 +76,7 @@ function getAnalysisObject(analysisData) {
   return analysisData.analysis ? analysisData.analysis : analysisData;
 }
 
-function analyzeSkinType(analysisData) {
+export function analyzeSkinType(analysisData) {
   const analysis = getAnalysisObject(analysisData);
   if (!analysis) return { type: "normal", concerns: [] };
 
@@ -289,7 +289,7 @@ export function generatePersonalizedRoutine(analysisData) {
   };
 }
 
-function calculateTotalTime(routine) {
+export function calculateTotalTime(routine) {
   const totalSeconds = routine.reduce((sum, step) => {
     const time = String(step.time).match(/(\d+)/);
     return sum + (time ? parseInt(time[0], 10) : 0);

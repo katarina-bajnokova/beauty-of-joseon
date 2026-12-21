@@ -1,2 +1,12 @@
 @use "base/index" as *;
 @use "base/reset";
+
+// Shown while a lazily loaded page downloads
+.page-loader {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 1.1rem;
+  color: #5a3e36;
+}

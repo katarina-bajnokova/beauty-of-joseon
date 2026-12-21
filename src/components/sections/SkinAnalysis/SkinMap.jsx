@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styles from "./SkinMap.module.scss";
+import { level } from "./skinLevels";
 
 /**
  * Visual results: the analysed photo with each measured face zone highlighted.
@@ -34,11 +35,6 @@ const LAYERS = [
   },
 ];
 
-function level(score) {
-  if (score >= 65) return { text: "High", cls: "high" };
-  if (score >= 35) return { text: "Moderate", cls: "moderate" };
-  return { text: "Low", cls: "low" };
-}
 
 const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
 

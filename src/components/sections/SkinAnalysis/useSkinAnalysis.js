@@ -1,13 +1,14 @@
 // src/components/sections/SkinAnalysis/useSkinAnalysis.js
 import { useState, useRef, useEffect, useCallback } from "react";
-import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { getRecommendations } from "./useProductRecommendations";
 import useScanEffect from "./useScanEffect";
-import { performAISkinAnalysis } from "./aiSkinAnalysis";
+// TensorFlow.js and the analysis code are loaded on demand (see loadAnalysis)
+const loadAnalysis = () => import("./aiSkinAnalysis");
 
 export default function useSkinAnalysis() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [landmarker, setLandmarker] = useState(null);
+  const [modelStatus, setModelStatus] = useState("loading"); // loading | ready | error
 
   const [analysis, setAnalysis] = useState(null);
   const [averageScore, setAverageScore] = useState(null);
@@ -58,6 +59,9 @@ export default function useSkinAnalysis() {
     let cancelled = false;
 
     async function loadModel() {
+      const { FaceLandmarker, FilesetResolver } = await import(
+        "@mediapipe/tasks-vision"
+      );
       const vision = await FilesetResolver.forVisionTasks(
         "/beauty-of-joseon/models"
       );
@@ -69,10 +73,18 @@ export default function useSkinAnalysis() {
         numFaces: 1,
       });
 
-      if (!cancelled) setLandmarker(lm);
+      if (!cancelled) {
+        setLandmarker(lm);
+        setModelStatus("ready");
+        // Warm up the analysis code in the background so it's ready when needed
+        loadAnalysis().catch(() => {});
+      }
     }
 
-    loadModel();
+    loadModel().catch((e) => {
+      console.error("Could not load the face model:", e);
+      if (!cancelled) setModelStatus("error");
+    });
     return () => {
       cancelled = true;
     };
@@ -124,6 +136,7 @@ export default function useSkinAnalysis() {
       setIsLoading(true);
 
       try {
+        const { performAISkinAnalysis } = await loadAnalysis();
         const aiResults = await performAISkinAnalysis(img, landmarks);
         if (cancelled) return;
 
@@ -250,5 +263,6 @@ export default function useSkinAnalysis() {
     handleImageUpload,
     handleFile, // ✅ needed for camera capture
     isLoading,
+    modelStatus,
   };
 }
